@@ -50,7 +50,6 @@
         <button id="btn-avatar" class="menu-btn">CUSTOMIZE AVATAR</button>
         <button id="btn-settings" class="menu-btn">SETTINGS</button>
         <button id="btn-how-to-play" class="menu-btn">HOW TO PLAY</button>
-        <button id="btn-a2hs" class="menu-btn hidden">ADD TO HOME SCREEN</button>
       </div>
 
       <div class="menu-footer">
@@ -290,19 +289,17 @@
     </div>
   </div>
 
-  <!-- Add to Home Screen Guide Modal -->
-  <div id="a2hs-modal" class="modal">
-    <div class="modal-card">
-      <h2>PLAY FULLSCREEN ON MOBILE</h2>
-      <p class="subtitle">Add VEYLMOURN to your Home Screen for an app-like sideways fullscreen experience:</p>
-      <div class="howto-content" style="margin-top: 12px;">
-        <p><strong>Android (Chrome):</strong> Tap the <strong>⋮ (3 dots)</strong> menu in the top-right → tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.</p>
-        <p><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share (□↑)</strong> button → scroll down and tap <strong>"Add to Home Screen"</strong>.</p>
-      </div>
-      <div class="modal-actions">
-        <button id="btn-a2hs-install" class="menu-btn primary hidden">INSTALL NOW</button>
-        <button data-close="a2hs-modal" class="menu-btn">CLOSE</button>
-      </div>
+  <!-- Add to Home Screen Guide Sheet (Auto-shown on Mobile Home) -->
+  <div id="a2hs-modal" class="modal a2hs-sheet-modal">
+    <div class="a2hs-sheet">
+      <button data-close="a2hs-modal" class="a2hs-close-x" aria-label="Close">✕</button>
+      <img src="./icon-192.png" alt="VEYLMOURN" class="a2hs-logo" />
+      <h2>Install VEYLMOURN</h2>
+      <p class="subtitle">Add to your home screen for fullscreen sideways play</p>
+      <div id="a2hs-steps" class="a2hs-steps"></div>
+      <button id="btn-a2hs-install" class="menu-btn primary hidden" style="width:100%;margin-top:10px;">INSTALL APP NOW</button>
+      <button data-close="a2hs-modal" class="menu-btn a2hs-dismiss-btn">Got it, I'll do it later</button>
+      <p id="a2hs-footer-tip" class="a2hs-footer-tip"></p>
     </div>
   </div>
 

@@ -680,3 +680,100 @@ input:focus, select:focus { outline: none; border-color: var(--accent-bright); b
   .hud-bottom-right { display: none; }
   .menu-container { padding: 18px; max-height: 94vh; overflow-y: auto; }
 }
+
+/* Mobile Install Bottom Sheet (Inspired by iOS/Android Install Guide) */
+.a2hs-sheet-modal {
+  z-index: 1000 !important;
+  align-items: flex-end !important;
+  padding: 0 !important;
+}
+.a2hs-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #151720, #0c0d13);
+  border-top: 2px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  padding: 22px 20px 20px;
+  text-align: center;
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.9);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.a2hs-close-x {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(30, 34, 46, 0.9);
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.a2hs-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  border: 1px solid rgba(224, 58, 69, 0.5);
+  box-shadow: 0 0 18px rgba(224, 58, 69, 0.35);
+  margin-bottom: 8px;
+}
+.a2hs-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+  text-align: left;
+}
+.a2hs-step-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(24, 27, 38, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.a2hs-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.a2hs-step-text {
+  flex: 1;
+}
+.a2hs-step-text strong {
+  display: block;
+  font-size: 0.86rem;
+  color: #f8fafc;
+}
+.a2hs-step-text span {
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+.a2hs-step-icon {
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+.a2hs-dismiss-btn {
+  width: 100%;
+  margin-top: 8px;
+  background: rgba(30, 34, 46, 0.95);
+}
+.a2hs-footer-tip {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}

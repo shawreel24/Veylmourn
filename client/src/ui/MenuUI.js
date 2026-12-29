@@ -128,23 +128,55 @@ export class MenuUI {
       document.getElementById('howto-modal').classList.add('active');
     });
 
-    // Mobile Add to Home Screen Guide & PWA Install Prompt
+    // Mobile Add to Home Screen Guide Sheet (Auto-shown on mobile Home, not a menu button)
     const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     const isStandalone = window.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen)').matches || window.navigator.standalone;
-    const a2hsBtn = document.getElementById('btn-a2hs');
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     const installNowBtn = document.getElementById('btn-a2hs-install');
+    const stepsEl = document.getElementById('a2hs-steps');
+    const footerTip = document.getElementById('a2hs-footer-tip');
     let deferredPrompt = null;
 
-    if (a2hsBtn && isTouch && !isStandalone) {
-      a2hsBtn.classList.remove('hidden');
-      a2hsBtn.addEventListener('click', () => {
-        document.getElementById('a2hs-modal').classList.add('active');
-      });
+    if (stepsEl) {
+      const steps = isIOS
+        ? [
+            { title: 'Open in Safari', sub: "Make sure you're using the Safari browser", icon: '🧭' },
+            { title: 'Tap the Share button', sub: 'Tap the Share icon (□↑) in the Safari toolbar', icon: '📤' },
+            { title: 'Tap "Add to Home Screen"', sub: 'Scroll down in the share menu to find it', icon: '➕' },
+            { title: 'Tap "Add" to confirm', sub: 'The VEYLMOURN icon will appear on your home screen', icon: '✅' }
+          ]
+        : [
+            { title: 'Open in Chrome', sub: "Make sure you're using Chrome on Android", icon: '🌐' },
+            { title: 'Tap the Menu (⋮) button', sub: 'Tap the 3 dots in the top-right corner', icon: '⋮' },
+            { title: 'Tap "Add to Home screen"', sub: 'Or tap "Install app" in the browser menu', icon: '➕' },
+            { title: 'Tap "Install" to confirm', sub: 'The VEYLMOURN icon will appear on your home screen', icon: '✅' }
+          ];
+
+      stepsEl.innerHTML = steps.map((s, idx) => `
+        <div class="a2hs-step-card">
+          <div class="a2hs-step-num">${idx + 1}</div>
+          <div class="a2hs-step-text"><strong>${s.title}</strong><span>${s.sub}</span></div>
+          <div class="a2hs-step-icon">${s.icon}</div>
+        </div>
+      `).join('');
+
+      if (footerTip) {
+        footerTip.textContent = isIOS
+          ? '↓ Share button is in the Safari toolbar below'
+          : '↑ Menu (⋮) button is in the Chrome toolbar above';
+      }
     }
+
+    if (isTouch && !isStandalone && !sessionStorage.getItem('veylmourn_a2hs_seen')) {
+      sessionStorage.setItem('veylmourn_a2hs_seen', '1');
+      setTimeout(() => {
+        document.getElementById('a2hs-modal')?.classList.add('active');
+      }, 600);
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      if (a2hsBtn) a2hsBtn.classList.remove('hidden');
       if (installNowBtn) installNowBtn.classList.remove('hidden');
     });
     if (installNowBtn) {
