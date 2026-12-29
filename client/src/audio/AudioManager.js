@@ -144,20 +144,45 @@ export class AudioManager {
     osc.stop(now + 0.1);
   }
 
-  playDoor() {
+  playDoor(open = true) {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
+    const dur = open ? 0.65 : 1.05;
+
+    // Creepy old wooden door creak (filtered low groan + subtle pitch wobble)
     const osc = this.ctx.createOscillator();
+    const lfo = this.ctx.createOscillator();
+    const lfoGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
     const gain = this.ctx.createGain();
+
     osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(140, now);
-    osc.frequency.linearRampToValueAtTime(210, now + 0.25);
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-    osc.connect(gain);
+    osc.frequency.setValueAtTime(open ? 92 : 112, now);
+    osc.frequency.linearRampToValueAtTime(open ? 128 : 68, now + dur * 0.75);
+    osc.frequency.linearRampToValueAtTime(open ? 105 : 54, now + dur);
+
+    lfo.type = 'sine';
+    lfo.frequency.value = 18;
+    lfoGain.gain.value = 9;
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    filter.type = 'bandpass';
+    filter.frequency.value = 280;
+    filter.Q.value = 3.2;
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
     gain.connect(this.sfxGain);
+
     osc.start(now);
-    osc.stop(now + 0.32);
+    lfo.start(now);
+    osc.stop(now + dur + 0.05);
+    lfo.stop(now + dur + 0.05);
   }
 
   playLightSwitch() {

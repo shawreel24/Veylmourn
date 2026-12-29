@@ -121,7 +121,9 @@ export function buildHighPolyDoor(d, materials) {
     // Heavy Reinforced Steel Door with Vent Slats & Porthole
     leaf.add(makeMesh(createBeveledBox(d.width, 2.7, 0.14, 0.02, 2), materials.metal, 0, 1.35, 0));
     leaf.add(makeMesh(new THREE.TorusGeometry(0.24, 0.035, 10, 24), materials.stone, 0, 1.85, 0.07));
-    leaf.add(makeMesh(new THREE.CylinderGeometry(0.21, 0.21, 0.16, 20), materials.glassSSS, 0, 1.85, 0)).rotation.x = Math.PI / 2;
+    const porthole = makeMesh(new THREE.CylinderGeometry(0.21, 0.21, 0.16, 20), materials.glassSSS, 0, 1.85, 0);
+    porthole.rotation.x = Math.PI / 2;
+    leaf.add(porthole);
     for (let s = 0; s < 5; s++) {
       leaf.add(makeMesh(new THREE.BoxGeometry(d.width * 0.55, 0.035, 0.16), materials.stone, 0, 0.45 + s * 0.09, 0));
     }
@@ -570,11 +572,29 @@ export function buildItemMesh(type) {
     bell.position.y = -0.1;
     g.add(bell);
   } else if (type === 'mirror_fragment') {
-    // Beveled Silvered Mirror Shard
-    const mirrorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.08 });
-    const shard = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.06, 0.02, 5), mirrorMat);
-    shard.rotation.x = 0.25;
-    g.add(shard);
+    // Jagged Reflective Mirror Shard (bright silver-cyan so clearly visible in 3D & UI)
+    const mirrorMat = new THREE.MeshStandardMaterial({
+      color: 0xe0f2fe,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 0.35,
+      metalness: 0.35,
+      roughness: 0.14
+    });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 });
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.08, -0.12);
+    shape.lineTo(0.09, -0.07);
+    shape.lineTo(0.11, 0.06);
+    shape.lineTo(-0.02, 0.14);
+    shape.lineTo(-0.11, 0.03);
+    shape.closePath();
+    const shardGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 2 });
+    shardGeo.center();
+    const shard = new THREE.Mesh(shardGeo, mirrorMat);
+    const backing = new THREE.Mesh(shardGeo, frameMat);
+    backing.position.z = -0.008;
+    g.add(shard, backing);
+    g.rotation.y = 0.2;
   } else if (type === 'whisper_object' || type === 'ritual_object') {
     // Ornate Brass Chalice / Relic
     const goldMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.25 });

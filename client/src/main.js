@@ -28,8 +28,8 @@ class VeylmournGame {
     this.scene.fog = new THREE.FogExp2(0x090c12, 0.036);
 
     this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
-    this.scene.add(new THREE.AmbientLight(0x64748b, 0.48));
-    this.scene.add(new THREE.HemisphereLight(0x7c8ea6, 0x1e293b, 0.36));
+    this.scene.add(new THREE.AmbientLight(0x525e70, 0.3));
+    this.scene.add(new THREE.HemisphereLight(0x64748b, 0x18202c, 0.22));
 
     this.audio = new AudioManager();
     this.network = new NetworkClient();
@@ -126,7 +126,7 @@ class VeylmournGame {
         this.latestState.doors[doorId].locked = locked;
       }
       this.mansion.updateDoor(doorId, open, locked);
-      this.audio.playDoor();
+      this.audio.playDoor(open);
     });
 
     this.network.on('room_lights_updated', (roomLights) => {

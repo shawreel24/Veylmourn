@@ -259,11 +259,11 @@ export class MansionBuilder {
       lampBulb.position.set(cx, r.y + FLOOR_HEIGHT - 0.08, cz);
       this.mansionGroup.add(lampBase, lampBulb);
 
-      const light = new THREE.PointLight(lightColor, 1.45, 24, 1.1);
+      const light = new THREE.PointLight(lightColor, 0.92, 16, 1.35);
       light.position.set(cx, r.y + FLOOR_HEIGHT - 0.45, cz);
       this.mansionGroup.add(light);
       const haunted = /hallway|morgue|isolation|boiler|surgery|chapel/.test(r.id);
-      this.flickerLights.push({ roomId: r.id, light, bulbMat, baseIntensity: 1.45, haunted, phase: Math.random() * 10 });
+      this.flickerLights.push({ roomId: r.id, light, bulbMat, baseIntensity: 0.92, haunted, phase: Math.random() * 10 });
     });
 
     // Walls
@@ -491,7 +491,8 @@ export class MansionBuilder {
 
     for (const d of this.doorMeshes.values()) {
       const targetRot = d.baseRotY + (d.targetOpen ? Math.PI * 0.48 : 0);
-      d.pivot.rotation.y += (targetRot - d.pivot.rotation.y) * Math.min(1, dt * 8);
+      const speed = d.targetOpen ? 4.8 : 2.6; // Doors close noticeably slower
+      d.pivot.rotation.y += (targetRot - d.pivot.rotation.y) * Math.min(1, dt * speed);
     }
 
     // Animate Elevator Cab & Sliding Floor Doors
@@ -519,21 +520,21 @@ export class MansionBuilder {
         sw.userData.ledMat.emissive.setHex(isOn ? 0x22c55e : 0xdc2626);
       }
       if (!isOn) {
-        fl.light.intensity = 0.35; // Always dim light at center, never pitch black
-        if (fl.bulbMat) fl.bulbMat.emissiveIntensity = 0.2;
+        fl.light.intensity = 0.22; // Dim enough to be spooky, still shows nearby objects
+        if (fl.bulbMat) fl.bulbMat.emissiveIntensity = 0.18;
         return;
       }
       if (fl.haunted) {
         // Dying fluorescent tube: occasional rapid flutter bursts + subtle hum
         const burst = Math.sin(elapsed * 0.8 + fl.phase) > 0.72;
         const flutter = burst
-          ? (Math.sin(elapsed * 48 + fl.phase * 3) * 0.45 + (Math.random() < 0.25 ? -0.55 : 0.1))
-          : Math.sin(elapsed * 5.0 + fl.phase) * 0.08;
-        fl.light.intensity = Math.max(0.38, fl.baseIntensity + flutter);
-        if (fl.bulbMat) fl.bulbMat.emissiveIntensity = Math.max(0.25, 0.85 + flutter * 0.5);
+          ? (Math.sin(elapsed * 48 + fl.phase * 3) * 0.35 + (Math.random() < 0.25 ? -0.4 : 0.08))
+          : Math.sin(elapsed * 5.0 + fl.phase) * 0.06;
+        fl.light.intensity = Math.max(0.28, fl.baseIntensity + flutter);
+        if (fl.bulbMat) fl.bulbMat.emissiveIntensity = Math.max(0.22, 0.72 + flutter * 0.4);
       } else {
         fl.light.intensity = fl.baseIntensity;
-        if (fl.bulbMat) fl.bulbMat.emissiveIntensity = 0.95;
+        if (fl.bulbMat) fl.bulbMat.emissiveIntensity = 0.82;
       }
     });
 
