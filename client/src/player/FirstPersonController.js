@@ -32,7 +32,7 @@ export class FirstPersonController {
     this.locked = false;
 
     // Flashlight Spotlight with Soft Shadows
-    this.flashlight = new THREE.SpotLight(0xffe8b3, 5.5, 34, Math.PI / 4.8, 0.55, 1.15);
+    this.flashlight = new THREE.SpotLight(0xffe8b3, 9.5, 52, Math.PI / 4.4, 0.55, 0.85);
     this.flashlight.castShadow = true;
     this.flashlight.shadow.mapSize.set(1024, 1024);
     this.flashlight.shadow.bias = -0.0004;
@@ -258,7 +258,7 @@ export class FirstPersonController {
       this.torchLensMat.emissiveIntensity = this.flashlightOn && this.battery > 0 ? 0.9 : 0.05;
     }
     if (this.flashlightOn && !this.hiding && this.battery > 0) {
-      const flicker = ghostDist < 9 && Math.random() < 0.25 ? 0.5 : 5.5;
+      const flicker = ghostDist < 9 && Math.random() < 0.25 ? 0.8 : 9.5;
       this.flashlight.intensity = flicker;
       this.flashlight.position.copy(this.camera.position);
       const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
