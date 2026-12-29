@@ -42,3 +42,4 @@ Defined in `shared/mansionLayout.js`:
 - **World & Props**: `MansionBuilder.js`, `HospitalRooms.js`, `HighPolyModels.js`, `AbandonedHospitalProps.js`, `ProceduralTextures.js`.
 - **Entities**: `AvatarBuilder.js` (customizable 3D human), `RemotePlayer.js` (articulated limb animation), `GhostEntity.js` (humanoid ghost with tattered gown, sculpted face, and glowing eyes).
 - **UI & Thumbnails**: `HUD.js` (Among Us-style task panels, vertical draggable lever, Inventory Page, Haunted Journal), `ItemIconRenderer.js` (renders 128×128 PNG thumbnails from live Three.js item meshes), `Minimap.js` (floor-aware map with room name labels).
+
