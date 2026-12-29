@@ -87,7 +87,13 @@ export class MenuUI {
     });
 
     // Main Menu Buttons
-    document.getElementById('btn-play-game').addEventListener('click', () => this._handleCreateRoom());
+    document.getElementById('btn-play-game').addEventListener('click', () => {
+      this.audio.init();
+      this.network.startSolo(this.profile.name, this.profile.equipped);
+    });
+    document.getElementById('btn-multiplayer').addEventListener('click', () => {
+      document.getElementById('multiplayer-modal').classList.add('active');
+    });
     document.getElementById('btn-avatar').addEventListener('click', () => {
       this._openAvatarModal();
     });
@@ -105,8 +111,12 @@ export class MenuUI {
       this._renderAvatarControls();
       this._refreshAvatarPreview();
     });
-    document.getElementById('btn-create-room').addEventListener('click', () => this._handleCreateRoom());
+    document.getElementById('btn-create-room').addEventListener('click', () => {
+      document.getElementById('multiplayer-modal').classList.remove('active');
+      this._handleCreateRoom();
+    });
     document.getElementById('btn-join-room').addEventListener('click', () => {
+      document.getElementById('multiplayer-modal').classList.remove('active');
       document.getElementById('join-error').textContent = '';
       document.getElementById('join-code-input').value = '';
       document.getElementById('join-modal').classList.add('active');

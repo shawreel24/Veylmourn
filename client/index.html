@@ -37,10 +37,9 @@
       </div>
 
       <div class="menu-buttons">
-        <button id="btn-play-game" class="menu-btn primary">PLAY GAME</button>
+        <button id="btn-play-game" class="menu-btn primary">SINGLE PLAYER</button>
+        <button id="btn-multiplayer" class="menu-btn primary">MULTIPLAYER (CO-OP)</button>
         <button id="btn-avatar" class="menu-btn">CUSTOMIZE AVATAR</button>
-        <button id="btn-create-room" class="menu-btn">CREATE ROOM</button>
-        <button id="btn-join-room" class="menu-btn">JOIN ROOM</button>
         <button id="btn-settings" class="menu-btn">SETTINGS</button>
         <button id="btn-how-to-play" class="menu-btn">HOW TO PLAY</button>
       </div>
@@ -49,6 +48,21 @@
         <span>2–4 Online Co-op</span>
         <span>•</span>
         <span>Veylmourn Asylum</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multiplayer Mode Modal (Host / Join) -->
+  <div id="multiplayer-modal" class="modal">
+    <div class="modal-card">
+      <h2>MULTIPLAYER CO-OP</h2>
+      <p class="subtitle">Play online with 2–4 friends — Host a new room or join with a 6-character code.</p>
+      <div class="menu-buttons" style="margin-top: 16px;">
+        <button id="btn-create-room" class="menu-btn primary">HOST ROOM</button>
+        <button id="btn-join-room" class="menu-btn">JOIN ROOM</button>
+      </div>
+      <div class="modal-actions">
+        <button data-close="multiplayer-modal" class="menu-btn">BACK</button>
       </div>
     </div>
   </div>
