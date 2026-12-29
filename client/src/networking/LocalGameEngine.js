@@ -16,10 +16,20 @@ export class LocalGameEngine {
     this.tickInterval = null;
   }
 
+  _generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return code;
+  }
+
   createRoom({ name, sessionToken, cosmetics }) {
     const playerId = sessionToken || 'local_player';
+    const code = this._generateCode();
     this.room = {
-      code: 'LOCAL1',
+      code,
       hostId: playerId,
       status: 'lobby',
       players: [
@@ -49,7 +59,7 @@ export class LocalGameEngine {
       hintLevel: 1,
       lastTickTime: Date.now()
     };
-    return { ok: true, code: 'LOCAL1', playerId, room: this._serializeLobby() };
+    return { ok: true, code, playerId, room: this._serializeLobby() };
   }
 
   toggleReady() {
@@ -348,3 +358,4 @@ export class LocalGameEngine {
     };
   }
 }
+
