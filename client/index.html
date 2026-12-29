@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEYLMOURN — Co-op Survival Horror</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="overlay active">
+    <div class="loading-box">
+      <h1 class="logo-title">VEYLMOURN</h1>
+      <p class="subtitle">A mansion hiding a dark supernatural secret</p>
+      <div class="loading-bar"><div id="loading-fill"></div></div>
+      <p id="loading-text">Initializing Mansion & Audio...</p>
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <div id="main-menu" class="overlay">
+    <div class="menu-container">
+      <div class="logo-wrap">
+        <div class="logo-glow"></div>
+        <h1 class="logo-title">VEYLMOURN</h1>
+        <p class="subtitle">A mansion hiding a dark supernatural secret</p>
+      </div>
+
+      <div class="player-name-row">
+        <label for="player-name-input">Investigator Name</label>
+        <input id="player-name-input" type="text" maxlength="18" placeholder="Enter your name..." />
+      </div>
+
+      <div class="menu-buttons">
+        <button id="btn-play-game" class="menu-btn primary">PLAY GAME</button>
+        <button id="btn-avatar" class="menu-btn">CUSTOMIZE AVATAR</button>
+        <button id="btn-create-room" class="menu-btn">CREATE ROOM</button>
+        <button id="btn-join-room" class="menu-btn">JOIN ROOM</button>
+        <button id="btn-settings" class="menu-btn">SETTINGS</button>
+        <button id="btn-how-to-play" class="menu-btn">HOW TO PLAY</button>
+      </div>
+
+      <div class="menu-footer">
+        <span>2–4 Online Co-op</span>
+        <span>•</span>
+        <span>Veylmourn Asylum</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join Room Modal -->
+  <div id="join-modal" class="modal">
+    <div class="modal-card">
+      <h2>JOIN MANSION LOBBY</h2>
+      <p>Enter the 6-character room code shared by your host.</p>
+      <input id="join-code-input" type="text" maxlength="6" placeholder="E.G. A7K9P2" class="code-input" />
+      <div id="join-error" class="error-text"></div>
+      <div class="modal-actions">
+        <button id="btn-confirm-join" class="menu-btn primary">JOIN</button>
+        <button data-close="join-modal" class="menu-btn">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lobby Screen -->
+  <div id="lobby-screen" class="overlay">
+    <div class="lobby-panel">
+      <div class="lobby-header">
+        <div>
+          <h2>MANSION LOBBY</h2>
+          <p class="subtitle">Map: Veylmourn Mansion (Free)</p>
+        </div>
+        <div class="room-code-box">
+          <span>ROOM CODE</span>
+          <strong id="lobby-room-code">------</strong>
+          <button id="btn-copy-code" class="small-btn">COPY</button>
+        </div>
+      </div>
+
+      <div class="lobby-body">
+        <div class="lobby-players">
+          <h3>Investigators (2–4 Players)</h3>
+          <div id="lobby-player-list"></div>
+        </div>
+        <div class="lobby-chat">
+          <h3>Lobby Comms</h3>
+          <div id="lobby-chat-log" class="chat-log"></div>
+          <div class="chat-input-row">
+            <input id="lobby-chat-input" type="text" maxlength="200" placeholder="Send message..." />
+            <button id="btn-lobby-send" class="small-btn">SEND</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="lobby-status-msg" class="status-msg"></div>
+
+      <div class="lobby-actions">
+        <button id="btn-ready" class="menu-btn primary">READY UP</button>
+        <button id="btn-start-match" class="menu-btn danger" disabled>START MATCH</button>
+        <button id="btn-leave-lobby" class="menu-btn">LEAVE ROOM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal">
+    <div class="modal-card wide">
+      <h2>SETTINGS</h2>
+      <div class="settings-grid">
+        <label>Master Volume <input id="set-master-vol" type="range" min="0" max="1" step="0.05" value="0.7" /></label>
+        <label>SFX Volume <input id="set-sfx-vol" type="range" min="0" max="1" step="0.05" value="0.8" /></label>
+        <label>Mouse Sensitivity <input id="set-sensitivity" type="range" min="0.2" max="2.5" step="0.1" value="1.0" /></label>
+        <label>Graphics Quality
+          <select id="set-graphics">
+            <option value="low">Low (Max FPS, No Shadows)</option>
+            <option value="medium" selected>Medium (PBR + Normal/AO)</option>
+            <option value="high">High (Soft Shadows + SSS)</option>
+            <option value="ultra">Ultra (2048px Shadows + Full SSS)</option>
+          </select>
+        </label>
+        <label class="checkbox-row">
+          <input id="set-fullscreen" type="checkbox" /> Fullscreen Mode
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button data-close="settings-modal" class="menu-btn primary">SAVE &amp; CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How To Play Modal -->
+  <div id="howto-modal" class="modal">
+    <div class="modal-card wide">
+      <h2>HOW TO PLAY VEYLMOURN</h2>
+      <div class="howto-content">
+        <p><strong>Explore:</strong> 3-floor hospital &amp; Victorian wing with 15 distinct rooms (5 per floor) and a working elevator.</p>
+        <ul>
+          <li><strong>WASD</strong>: Move &nbsp;|&nbsp; <strong>SHIFT</strong>: Sprint &nbsp;|&nbsp; <strong>CTRL</strong>: Crouch &nbsp;|&nbsp; <strong>SPACE</strong>: Jump</li>
+          <li><strong>E</strong>: Open Doors / Call &amp; Ride Elevator / Toggle Room Light Switches / Hide in Lockers</li>
+          <li><strong>F</strong>: Toggle Flashlight &nbsp;|&nbsp; <strong>T</strong>: Text Chat &nbsp;|&nbsp; <strong>V</strong>: Proximity Voice &nbsp;|&nbsp; <strong>ESC</strong>: Pause</li>
+        </ul>
+        <p><strong>Customize:</strong> Use <strong>CUSTOMIZE AVATAR</strong> on the Main Menu to design your 3D survivor (skin, hair, outfit, pants, accessories).</p>
+      </div>
+      <div class="modal-actions">
+        <button data-close="howto-modal" class="menu-btn primary">UNDERSTOOD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Avatar Creator Modal -->
+  <div id="avatar-modal" class="modal">
+    <div class="modal-card wide">
+      <h2>AVATAR CREATOR</h2>
+      <p class="subtitle">Design your survivor — visible to teammates in multiplayer.</p>
+      <div class="avatar-editor-layout">
+        <div class="avatar-preview-box">
+          <canvas id="avatar-preview-canvas" width="240" height="320"></canvas>
+          <span class="subtitle">Live 3D Preview</span>
+        </div>
+        <div id="avatar-controls" class="avatar-controls-grid"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-avatar-random" class="menu-btn">RANDOMIZE</button>
+        <button data-close="avatar-modal" class="menu-btn primary">SAVE &amp; CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop & Maps Modal (Monetisation Ready) -->
+  <div id="shop-modal" class="modal">
+    <div class="modal-card wide">
+      <div class="shop-header">
+        <h2>COSMETIC SHOP &amp; MAP PACKS</h2>
+        <span id="shop-balance">Soul Shards: 500</span>
+      </div>
+      <p class="subtitle">Cosmetics are purely visual. Test-mode currency only — no real charges.</p>
+      <div class="ad-banner">
+        <span>Need Soul Shards? Watch an optional rewarded ad (SDK Placeholder)</span>
+        <button id="btn-rewarded-ad" class="small-btn">+150 Shards (Test Ad)</button>
+      </div>
+      <div id="shop-items-grid" class="shop-grid"></div>
+      <h3>Mansion &amp; DLC Map Packs</h3>
+      <div id="maps-grid" class="shop-grid"></div>
+      <div class="modal-actions">
+        <button data-close="shop-modal" class="menu-btn primary">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-timer" id="hud-timer">20:00</div>
+      <div class="hud-objective" id="hud-objective">Objective: Restore Basement Generator &amp; Find 3 Escape Keys (0/3)</div>
+      <div class="hud-room" id="hud-room">Entrance Hall</div>
+    </div>
+
+    <div class="hud-side-left">
+      <h4>TEAMMATES</h4>
+      <div id="hud-teammates"></div>
+    </div>
+
+    <div class="hud-minimap" id="minimap-box">
+      <div class="minimap-header">
+        <span>MANSION MAP</span>
+        <span id="minimap-floor">GROUND FLOOR</span>
+      </div>
+      <canvas id="minimap-canvas" width="190" height="160"></canvas>
+    </div>
+
+    <div class="hud-side-right">
+      <div id="hud-chat-log" class="hud-chat-log"></div>
+      <div id="hud-chat-input-wrap" class="hud-chat-input-wrap hidden">
+        <input id="hud-chat-input" type="text" maxlength="200" placeholder="Press Enter to send..." />
+      </div>
+      <div class="voice-status" id="voice-status">Mic: Off (Press V)</div>
+    </div>
+
+    <div class="hud-center">
+      <div class="crosshair"></div>
+      <div id="hud-prompt" class="hud-prompt hidden"></div>
+      <div id="hud-notification" class="hud-notification hidden"></div>
+      <div id="hud-revive-bar" class="revive-bar hidden"><div id="hud-revive-fill"></div><span>REVIVING...</span></div>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div class="stat-bar"><span>HEALTH</span><div class="bar-track"><div id="bar-health" class="bar-fill health"></div></div></div>
+      <div class="stat-bar"><span>STAMINA</span><div class="bar-track"><div id="bar-stamina" class="bar-fill stamina"></div></div></div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div class="stat-bar"><span>FLASHLIGHT</span><div class="bar-track"><div id="bar-battery" class="bar-fill battery"></div></div></div>
+      <div id="hud-inventory" class="inventory-slots"></div>
+      <div class="hud-keybinds">[I] Inventory &nbsp;•&nbsp; [J] Journal &nbsp;•&nbsp; [F] Torch &nbsp;•&nbsp; [H] Hint</div>
+    </div>
+  </div>
+
+  <!-- Library Keypad Puzzle Modal -->
+  <div id="keypad-modal" class="modal">
+    <div class="modal-card">
+      <h2>DOCTOR'S OFFICE SAFE KEYPAD</h2>
+      <p>Enter the 3-digit code from F2 Surgery, Patient Ward, and X-Ray charts.</p>
+      <input id="keypad-input" type="text" maxlength="3" placeholder="000" class="code-input" />
+      <div class="modal-actions">
+        <button id="btn-keypad-submit" class="menu-btn primary">UNLOCK</button>
+        <button data-close="keypad-modal" class="menu-btn">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attic Symbol Altar Modal -->
+  <div id="symbol-modal" class="modal">
+    <div class="modal-card">
+      <h2>CHAPEL RITUAL ALTAR</h2>
+      <p>Select the 3 symbols in order (F3 Morgue → Isolation → Archive).</p>
+      <div id="symbol-selected" class="symbol-selected">Selected: None</div>
+      <div id="symbol-buttons" class="symbol-buttons"></div>
+      <div class="modal-actions">
+        <button id="btn-symbol-clear" class="menu-btn">CLEAR</button>
+        <button id="btn-symbol-submit" class="menu-btn primary">INVOKE</button>
+        <button data-close="symbol-modal" class="menu-btn">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Inside Drawer / Supply Box Modal -->
+  <div id="container-modal" class="modal">
+    <div class="modal-card">
+      <h2 id="container-modal-title">DRAWER CONTENTS</h2>
+      <p id="container-modal-desc">Inspecting inside...</p>
+      <div id="container-modal-items" class="modal-actions" style="flex-direction: column; gap: 10px;"></div>
+      <div class="modal-actions">
+        <button data-close="container-modal" class="menu-btn">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Mission Puzzle Modal -->
+  <div id="mission-modal" class="modal">
+    <div class="modal-card">
+      <h2 id="mission-modal-title">MISSION PUZZLE</h2>
+      <p id="mission-modal-desc"></p>
+      <div id="mission-modal-body"></div>
+      <div class="modal-actions">
+        <button id="btn-mission-submit" class="menu-btn primary">SUBMIT</button>
+        <button data-close="mission-modal" class="menu-btn">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inventory Page Modal (Press I) -->
+  <div id="inventory-modal" class="modal">
+    <div class="modal-card wide">
+      <div class="journal-header">
+        <h2>INVESTIGATOR INVENTORY</h2>
+        <span class="journal-seed">PRESS [I] TO CLOSE</span>
+      </div>
+      <p class="subtitle">All carried supplies, collected mission items, and Cursed Keys.</p>
+      <div id="inventory-page-grid" class="inv-page-grid"></div>
+      <div class="modal-actions">
+        <button data-close="inventory-modal" class="menu-btn primary">CLOSE [I]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Haunted Mission Journal (Press J) -->
+  <div id="journal-modal" class="modal">
+    <div class="modal-card wide journal-notebook">
+      <div class="journal-header">
+        <h2>INVESTIGATOR'S JOURNAL</h2>
+        <span id="journal-seed" class="journal-seed">SEED: ------</span>
+      </div>
+      <div id="journal-keys" class="journal-keys"></div>
+      <div id="journal-missions" class="journal-missions"></div>
+      <div class="modal-actions">
+        <button data-close="journal-modal" class="menu-btn primary">CLOSE JOURNAL [J]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elevator Floor Selector Modal -->
+  <div id="elevator-modal" class="modal">
+    <div class="modal-card">
+      <h2>ELEVATOR PANEL</h2>
+      <p>Select a destination floor (3 Floors • 5 Rooms Each).</p>
+      <div class="modal-actions" style="flex-direction: column; gap: 10px;">
+        <button data-elev-floor="2" class="menu-btn primary">FLOOR 3 — Morgue, Isolation, Archive, Chapel, Director</button>
+        <button data-elev-floor="1" class="menu-btn primary">FLOOR 2 — Surgery, Ward, Pharmacy, X-Ray, Doctor's Office</button>
+        <button data-elev-floor="0" class="menu-btn primary">FLOOR 1 — Reception, Cafeteria, Kitchen, Security, Boiler</button>
+        <button data-close="elevator-modal" class="menu-btn">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Menu -->
+  <div id="pause-modal" class="modal">
+    <div class="modal-card">
+      <h2>PAUSED</h2>
+      <div class="menu-buttons">
+        <button id="btn-resume" class="menu-btn primary">RESUME</button>
+        <button id="btn-pause-settings" class="menu-btn">SETTINGS</button>
+        <button id="btn-pause-hint" class="menu-btn">GET HINT</button>
+        <button id="btn-pause-leave" class="menu-btn danger">LEAVE MATCH</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match End Screen -->
+  <div id="end-modal" class="modal">
+    <div class="modal-card wide">
+      <h1 id="end-title">ESCAPED</h1>
+      <p id="end-subtitle"></p>
+      <div id="end-summary" class="end-summary"></div>
+      <div class="ad-banner">
+        <span>Intermission Ad Slot (Between Matches — SDK Placeholder)</span>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-return-lobby" class="menu-btn primary">RETURN TO LOBBY</button>
+        <button id="btn-end-menu" class="menu-btn">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

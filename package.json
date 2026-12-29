@@ -1,0 +1,22 @@
+{
+  "name": "veylmourn",
+  "version": "1.0.0",
+  "description": "Veylmourn — Co-op Multiplayer 3D Survival Horror Escape Game",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "build": "vite build",
+    "start": "node server/index.js",
+    "dev": "vite --port 5173",
+    "test": "node --test --test-force-exit tests/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1",
+    "vite": "^6.0.11"
+  }
+}
