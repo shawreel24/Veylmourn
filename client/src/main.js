@@ -83,6 +83,7 @@ class VeylmournGame {
     this.network.connect();
     this._bindNetworkEvents();
     this._bindGameplayInput();
+    this._bindMobileControls();
 
     window.addEventListener('resize', () => {
       this.camera.aspect = window.innerWidth / window.innerHeight;
@@ -237,6 +238,107 @@ class VeylmournGame {
     this.containerMeshes.clear();
     for (const s of this.stationMeshes.values()) this.scene.remove(s);
     this.stationMeshes.clear();
+  }
+
+  _bindMobileControls() {
+    const mobileRoot = document.getElementById('mobile-controls');
+    if (!mobileRoot || !this.controller.isTouchDevice) return;
+    mobileRoot.classList.remove('hidden');
+
+    // Left Virtual Joystick
+    const joy = document.getElementById('mobile-joystick');
+    const stick = document.getElementById('mobile-stick');
+    let joyTouchId = null;
+    const maxDist = 42;
+
+    const updateStick = (clientX, clientY) => {
+      const rect = joy.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxDist) {
+        dx = (dx / dist) * maxDist;
+        dy = (dy / dist) * maxDist;
+      }
+      stick.style.transform = `translate(${dx}px, ${dy}px)`;
+      this.controller.touchRight = dx / maxDist;
+      this.controller.touchForward = -dy / maxDist;
+      this.controller.touchSprint = dist > maxDist * 0.85;
+    };
+
+    joy.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      updateStick(t.clientX, t.clientY);
+    }, { passive: false });
+
+    joy.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) updateStick(t.clientX, t.clientY);
+      }
+    }, { passive: false });
+
+    const resetJoy = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) {
+          joyTouchId = null;
+          stick.style.transform = 'translate(0px, 0px)';
+          this.controller.touchRight = 0;
+          this.controller.touchForward = 0;
+          this.controller.touchSprint = false;
+        }
+      }
+    };
+    joy.addEventListener('touchend', resetJoy);
+    joy.addEventListener('touchcancel', resetJoy);
+
+    // Right-Half Touch Look
+    const lookZone = document.getElementById('mobile-look-zone');
+    let lookTouchId = null;
+    let lastX = 0;
+    let lastY = 0;
+
+    lookZone.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      lookTouchId = t.identifier;
+      lastX = t.clientX;
+      lastY = t.clientY;
+    }, { passive: true });
+
+    lookZone.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === lookTouchId) {
+          this.controller.applyLookDelta(t.clientX - lastX, t.clientY - lastY);
+          lastX = t.clientX;
+          lastY = t.clientY;
+        }
+      }
+    }, { passive: false });
+
+    const resetLook = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === lookTouchId) lookTouchId = null;
+      }
+    };
+    lookZone.addEventListener('touchend', resetLook);
+    lookZone.addEventListener('touchcancel', resetLook);
+
+    // Mobile Action Buttons
+    document.getElementById('m-btn-interact')?.addEventListener('click', () => this._handleInteract(true));
+    document.getElementById('m-btn-torch')?.addEventListener('click', () => this.controller.toggleFlashlight());
+    document.getElementById('m-btn-jump')?.addEventListener('click', () => this.controller.triggerJump());
+    document.getElementById('m-btn-crouch')?.addEventListener('click', (e) => {
+      this.controller.touchCrouch = !this.controller.touchCrouch;
+      e.currentTarget.classList.toggle('active', this.controller.touchCrouch);
+    });
+    document.getElementById('m-btn-inv')?.addEventListener('click', () => this.hud.toggleInventory(this.latestState, this.network.playerId));
+    document.getElementById('m-btn-journal')?.addEventListener('click', () => this.hud.toggleJournal(this.latestState?.missionState));
+    document.getElementById('m-btn-pause')?.addEventListener('click', () => this.hud.openPauseModal());
   }
 
   _bindGameplayInput() {
@@ -587,6 +689,8 @@ class VeylmournGame {
     // Interaction prompt
     this.currentInteractable = this._findNearestInteractable();
     this.hud.setPrompt(this.currentInteractable?.prompt || '');
+    const mInteract = document.getElementById('m-btn-interact');
+    if (mInteract) mInteract.classList.toggle('ready', Boolean(this.currentInteractable));
 
     // Update HUD & Minimap
     if (this.latestState) {

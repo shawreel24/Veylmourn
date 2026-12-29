@@ -127,6 +127,35 @@ export class MenuUI {
     document.getElementById('btn-how-to-play').addEventListener('click', () => {
       document.getElementById('howto-modal').classList.add('active');
     });
+
+    // Mobile Add to Home Screen Guide & PWA Install Prompt
+    const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    const isStandalone = window.matchMedia?.('(display-mode: standalone), (display-mode: fullscreen)').matches || window.navigator.standalone;
+    const a2hsBtn = document.getElementById('btn-a2hs');
+    const installNowBtn = document.getElementById('btn-a2hs-install');
+    let deferredPrompt = null;
+
+    if (a2hsBtn && isTouch && !isStandalone) {
+      a2hsBtn.classList.remove('hidden');
+      a2hsBtn.addEventListener('click', () => {
+        document.getElementById('a2hs-modal').classList.add('active');
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (a2hsBtn) a2hsBtn.classList.remove('hidden');
+      if (installNowBtn) installNowBtn.classList.remove('hidden');
+    });
+    if (installNowBtn) {
+      installNowBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('a2hs-modal').classList.remove('active');
+      });
+    }
     const shopBtn = document.getElementById('btn-shop');
     if (shopBtn) {
       shopBtn.addEventListener('click', () => {

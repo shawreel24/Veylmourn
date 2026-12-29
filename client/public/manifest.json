@@ -1,0 +1,18 @@
+{
+  "name": "VEYLMOURN",
+  "short_name": "VEYLMOURN",
+  "description": "3-Floor Abandoned Hospital Co-op Survival Horror",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07080b",
+  "theme_color": "#a61c26",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

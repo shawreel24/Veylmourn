@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#a61c26" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <title>VEYLMOURN — Co-op Survival Horror</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -42,6 +48,7 @@
         <button id="btn-avatar" class="menu-btn">CUSTOMIZE AVATAR</button>
         <button id="btn-settings" class="menu-btn">SETTINGS</button>
         <button id="btn-how-to-play" class="menu-btn">HOW TO PLAY</button>
+        <button id="btn-a2hs" class="menu-btn hidden">ADD TO HOME SCREEN</button>
       </div>
 
       <div class="menu-footer">
@@ -251,6 +258,49 @@
       <div class="stat-bar"><span>FLASHLIGHT</span><div class="bar-track"><div id="bar-battery" class="bar-fill battery"></div></div></div>
       <div id="hud-inventory" class="inventory-slots"></div>
       <div class="hud-keybinds">[I] Inventory &nbsp;•&nbsp; [J] Journal &nbsp;•&nbsp; [F] Torch &nbsp;•&nbsp; [H] Hint</div>
+    </div>
+
+    <!-- Mobile Touch Controls (shown on touch devices) -->
+    <div id="mobile-controls" class="mobile-controls hidden">
+      <div id="mobile-joystick" class="mobile-joystick">
+        <div id="mobile-stick" class="mobile-stick"></div>
+      </div>
+      <div id="mobile-look-zone" class="mobile-look-zone"></div>
+      <div class="mobile-actions">
+        <button id="m-btn-interact" class="m-btn m-interact">INTERACT</button>
+        <button id="m-btn-torch" class="m-btn">TORCH</button>
+        <button id="m-btn-jump" class="m-btn">JUMP</button>
+        <button id="m-btn-crouch" class="m-btn">CROUCH</button>
+        <button id="m-btn-inv" class="m-btn">BAG</button>
+        <button id="m-btn-journal" class="m-btn">NOTES</button>
+        <button id="m-btn-pause" class="m-btn">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portrait Rotate Prompt (Mobile) -->
+  <div id="rotate-overlay" class="rotate-overlay">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱 ↻</div>
+      <h2>ROTATE YOUR PHONE SIDEWAYS</h2>
+      <p>VEYLMOURN is played in <strong>Landscape (Sideways)</strong> mode.</p>
+      <p class="subtitle" style="margin-top: 10px;">Tip: Add to Home Screen for fullscreen mobile play!</p>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen Guide Modal -->
+  <div id="a2hs-modal" class="modal">
+    <div class="modal-card">
+      <h2>PLAY FULLSCREEN ON MOBILE</h2>
+      <p class="subtitle">Add VEYLMOURN to your Home Screen for an app-like sideways fullscreen experience:</p>
+      <div class="howto-content" style="margin-top: 12px;">
+        <p><strong>Android (Chrome):</strong> Tap the <strong>⋮ (3 dots)</strong> menu in the top-right → tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.</p>
+        <p><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share (□↑)</strong> button → scroll down and tap <strong>"Add to Home Screen"</strong>.</p>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-a2hs-install" class="menu-btn primary hidden">INSTALL NOW</button>
+        <button data-close="a2hs-modal" class="menu-btn">CLOSE</button>
+      </div>
     </div>
   </div>
 

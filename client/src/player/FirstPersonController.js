@@ -30,6 +30,11 @@ export class FirstPersonController {
 
     this.keys = new Set();
     this.locked = false;
+    this.isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    this.touchForward = 0;
+    this.touchRight = 0;
+    this.touchSprint = false;
+    this.touchCrouch = false;
 
     // Flashlight Spotlight with Soft Shadows
     this.flashlight = new THREE.SpotLight(0xffe8b3, 9.5, 52, Math.PI / 4.4, 0.55, 0.85);
@@ -97,8 +102,30 @@ export class FirstPersonController {
   }
 
   requestPointerLock() {
+    if (this.isTouchDevice) return;
     if (this.domElement.requestPointerLock) {
       this.domElement.requestPointerLock();
+    }
+  }
+
+  applyLookDelta(dx, dy) {
+    const sens = 0.0032 * this.sensitivity;
+    this.yaw -= dx * sens;
+    this.pitch -= dy * sens;
+    if (this.hiding) {
+      const diff = this.yaw - this.hidingBaseYaw;
+      const clamped = Math.max(-0.55, Math.min(0.55, diff));
+      this.yaw = this.hidingBaseYaw + clamped;
+      this.pitch = Math.max(-0.35, Math.min(0.35, this.pitch));
+    } else {
+      this.pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, this.pitch));
+    }
+  }
+
+  triggerJump() {
+    if (this.grounded && !this.incapacitated && !this.hiding) {
+      this.velocityY = GAME_CONFIG.JUMP_VELOCITY;
+      this.grounded = false;
     }
   }
 
@@ -145,12 +172,12 @@ export class FirstPersonController {
       return;
     }
 
-    this.crouching = this.keys.has('ControlLeft') || this.keys.has('ControlRight');
-    const wantsSprint = (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) && !this.crouching;
+    this.crouching = this.touchCrouch || this.keys.has('ControlLeft') || this.keys.has('ControlRight');
+    const wantsSprint = (this.touchSprint || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) && !this.crouching;
 
     // Movement vector
-    let forward = 0;
-    let right = 0;
+    let forward = this.touchForward;
+    let right = this.touchRight;
     if (this.keys.has('KeyW')) forward += 1;
     if (this.keys.has('KeyS')) forward -= 1;
     if (this.keys.has('KeyD')) right += 1;
